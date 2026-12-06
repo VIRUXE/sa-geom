@@ -31,7 +31,9 @@ pub fn parse(text: &str) -> Vec<IdeObject> {
         if !matches!(section.as_str(), "objs" | "tobj" | "anim" | "cars" | "weap" | "hier") {
             continue;
         }
-        let f: Vec<&str> = l.split(',').map(|s| s.trim()).collect();
+        // Fields are separated by commas and/or whitespace, as the game reads them: vanilla vehicles.ide has lines
+        // with a comma missing (`585, emperor		emperor, car, ...`), which a comma split would read as one name.
+        let f: Vec<&str> = l.split(|c: char| c == ',' || c.is_whitespace()).filter(|s| !s.is_empty()).collect();
         if f.len() < 4 {
             continue;
         }
